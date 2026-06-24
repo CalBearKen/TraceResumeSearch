@@ -1,0 +1,17 @@
+[Unit]
+Description=TRACE USB composite gadget (NCM + HID + mass-storage)
+After=systemd-modules-load.service local-fs.target
+Wants=network-pre.target
+Before=trace-setup.service
+
+[Service]
+Type=oneshot
+RemainAfterExit=yes
+Environment=TRACE_MSD_IMG=/opt/trace/setup_disk.img
+ExecStart=/opt/trace/gadget/trace-gadget.sh up
+# bring up the usb0 link + zero-config DHCP (NetworkManager leaves usb0 unmanaged)
+ExecStartPost=/bin/sh -c 'ip addr add 10.55.0.1/24 dev usb0 2>/dev/null; ip link set usb0 up; systemctl restart dnsmasq 2>/dev/null || true'
+ExecStop=/opt/trace/gadget/trace-gadget.sh down
+
+[Install]
+WantedBy=multi-user.target

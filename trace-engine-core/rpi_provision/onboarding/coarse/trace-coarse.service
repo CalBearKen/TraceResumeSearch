@@ -1,0 +1,15 @@
+[Unit]
+Description=TRACE coarse-search co-processor (binary Hamming over USB)
+After=trace-gadget.service
+Wants=trace-gadget.service
+
+[Service]
+Type=simple
+User=trace
+WorkingDirectory=/home/trace
+ExecStart=/usr/bin/python3 /opt/trace/coarse/pi_coarse_server.py
+Restart=on-failure
+RestartSec=3
+
+[Install]
+WantedBy=multi-user.target

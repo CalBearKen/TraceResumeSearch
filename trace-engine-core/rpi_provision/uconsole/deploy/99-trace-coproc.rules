@@ -1,0 +1,5 @@
+# TRACE co-processor plug-in trigger (udev, primary path).
+# When the Pi Zero's CDC-NCM interface (fixed host-side MAC) appears on USB,
+# (re)run provisioning — which installs Qdrant (via the Pi's internet) and builds
+# the main DB. The console (already on tty1) then builds the index + benchmarks.
+ACTION=="add", SUBSYSTEM=="net", ATTR{address}=="4a:61:64:55:53:42", RUN+="/usr/bin/systemctl --no-block start trace-coproc-up.service"

@@ -1,0 +1,12 @@
+[Unit]
+Description=TRACE comms mode (WiFi+USB vs USB-only / sensitive) — re-apply at boot
+After=trace-gadget.service NetworkManager.service
+Wants=trace-gadget.service
+
+[Service]
+Type=oneshot
+RemainAfterExit=yes
+ExecStart=/opt/trace/net/trace-mode.sh apply
+
+[Install]
+WantedBy=multi-user.target

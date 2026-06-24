@@ -1,0 +1,13 @@
+# systemd-networkd: DHCP on the Pi Zero co-processor's USB-NCM link.
+# Matches the gadget's fixed host-side MAC, so it never touches eth0/wlan0.
+# The Pi hands out a 10.55.0.x lease + default route + DNS (internet sharing).
+[Match]
+MACAddress=4a:61:64:55:53:42
+
+[Network]
+DHCP=yes
+
+[DHCP]
+RouteMetric=50
+UseDNS=yes
+UseRoutes=yes

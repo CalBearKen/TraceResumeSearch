@@ -1,0 +1,104 @@
+# TRACE on Pi Zero 2 W — Performance & Sizing (MEASURED)
+
+**Status:** The search numbers below are **MEASURED on a Raspberry Pi Zero 2 W Rev 1.0**
+(aarch64, NEON, 4× Cortex-A53 @ 1.0 GHz, 512 MB) on 2026-06-15 — headless
+(`multi-user.target`), `performance` governor, **no thermal throttling** (`throttled=0x0`,
+48–53 °C). The native `.so` was built on-device with `gcc -O3 -funroll-loops -mcpu=cortex-a53`
+and the kernel verified **bit-for-bit equal to the golden model** (`hdl/ref/trace_ref.py`) on
+2000+ random pairs (768- and 512-bit), 0 mismatches. **Encoder numbers (§3) remain
+projections — not yet measured.**
+
+## 1. The headline
+
+The binary Hamming scan is **memory-bandwidth-bound**, and the wall is **~2 GB/s**. A single
+A53 core already reaches **~1.62 GB/s (≈17 M pairs/s at 768-bit)**, constant across index
+sizes. Two consequences:
+
+- **Single-core is the operating mode**, and it's *far* better than this doc's original
+  projections — interactive well past 100K, and even **1M in ~0.13 s** on one core.
+- **Multi-core barely helps.** Throughput peaks at **2 cores (~2.0 GB/s, 1.25×)** then
+  *regresses* — 3–4 cores add contention, not speed. The shared memory controller / 512 KB L2
+  is the bottleneck, not compute.
+
+| Threads (1M index) | GB/s | vs 1 core |
+|---|---|---|
+| 1 | 1.62 | 1.00× |
+| 2 | **2.02** | **1.25× (peak)** |
+| 3 | 1.94 | 1.20× |
+| 4 | 1.84 | 1.14× |
+
+> **Correction to the earlier design:** the projected "4-core ≈ 2.5–3.5× over single-thread"
+> does **not** hold on this board. The 2-core gain *does* prove the threads parallelize (the
+> ctypes C call releases the GIL), but bandwidth caps the win at ~1.25×. Do **not** shard a
+> single query across cores — spend the spare cores on concurrency/other work. For real
+> throughput beyond the CPU, the **FPGA offload** (its own SPRAM bandwidth) is the scaling
+> path, not more A53 cores. (Note: multi-core only ever helps with a *few large* scans —
+> many *tiny* `hamming_batch` calls serialize on Python/GIL overhead and run slower threaded.)
+
+## 2. Measured search latency (native `.so`, single query, 768-bit, 1 core)
+
+| Index N | Scan only (kernel) | Full search (kernel + top-10) |
+|---|---|---|
+| 10K  | 0.59 ms | 1.14 ms |
+| 100K | 5.88 ms | 10.24 ms |
+| 1M   | 58.1 ms | 131 ms |
+
+- **Top-k is not free.** `np.argpartition` for top-10 adds ~0.5 ms @10K, ~4 ms @100K, and
+  **~73 ms @1M** — roughly *half* the full-search time at 1M. Moving top-k into C (or a
+  threshold/partial select) is the highest-value software optimization remaining.
+- 512-bit (visual, 64 B) is expected ~1.5× faster (less bandwidth) — **not yet measured**.
+
+**Read:** the Zero 2 W is comfortable for **interactive single-core search to ~1M records**
+(~0.13 s full query), and sub-15 ms to 100K — *better* than the original 4-core projections,
+using one core.
+
+## 3. Encoder latency (the real wall) — STILL PROJECTED
+
+Search is rarely the bottleneck — encoding the query is. **Projected** (not measured),
+INT8-quantized ONNX on the A53:
+
+| Encoder | Zero 2 W (ONNX INT8) — PROJECTED |
+|---|---|
+| all-mpnet-base-v2 (text, 768-d) | ~1–4 s / query |
+| CLIP ViT-B/32 (image, 512-d) | ~3–10 s / image |
+
+So: encode **once at ingest** (background, off the hot path); for live **text** queries a
+~1–4 s encode is plausibly interactive; **image** ingest is background, not on-demand.
+**Measure this next** — it's now the only unmeasured part of the latency budget.
+
+## 4. Memory (measured: 416 MB usable)
+
+The OS reports **416 MB** usable (the rest reserved for GPU/firmware). Headless on the
+**Desktop** image we measured **~220 MB free**; **Pi OS Lite** (the design's target) frees
+more. The 1M × 96 B index (96 MB) plus working set ran comfortably within this.
+
+Record counts at the binary rate (index file; mmap = not all resident):
+
+| | 64 B (visual) | 96 B (text) |
+|---|---|---|
+| 100 MB index | ~1.6 M | ~1.0 M |
+| 250 MB index | ~4.0 M | ~2.6 M |
+
+Disable on-device thumbnails and float `vectors.bin` — they dwarf the binary index and search
+never touches them.
+
+## 5. When to stop scaling the Pi and offload (updated for measured single-core)
+
+Single-core already does 1M in ~0.13 s, so the CPU thresholds move **up**:
+
+| Situation | Move to |
+|---|---|
+| > ~2–4M records, or need < ~50 ms at 1M | iCEpi Zero FPGA offload over SPI (deterministic, frees the CPU) |
+| > ~few M records | ECP5 board (Stage-2), or the cloud/SDK path |
+| High QPS / many concurrent queries | Bandwidth-bound — FPGA or cloud, **not** more A53 cores |
+| On-device image ingest at speed | Bigger board (Pi 4/5) or precompute off-device |
+
+## 6. The honest summary
+
+- **MEASURED:** single-core **~17 M pairs/s (1.6 GB/s)**; full search **1.1 ms @10K, 10 ms
+  @100K, 131 ms @1M**; bit-for-bit correct vs the golden model; no thermal throttling.
+- **Correction:** the "4-core ≈ 2.5–3.5×" claim is **wrong** — real multi-core speedup is
+  **~1.25× at 2 cores (peak), memory-bandwidth-bound**. Single-core is the mode; the FPGA is
+  the real scale-up.
+- **Next software win:** move **top-k** off `np.argpartition` (it's ~half the latency at 1M).
+- **Still projected:** encoder latency (§3) and 512-bit throughput — measure those next.

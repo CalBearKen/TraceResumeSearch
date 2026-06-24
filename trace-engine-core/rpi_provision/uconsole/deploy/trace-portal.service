@@ -1,0 +1,15 @@
+[Unit]
+Description=TRACE web control portal (uConsole) — remote view/control of the demo
+After=network-online.target
+Wants=network-online.target
+
+[Service]
+# Retries until provisioning installs numpy/Qdrant; then serves on :8080.
+ExecStart=/usr/bin/python3 /opt/trace/uconsole/trace_portal.py
+WorkingDirectory=/opt/trace/uconsole
+User=trace
+Restart=always
+RestartSec=5
+
+[Install]
+WantedBy=multi-user.target

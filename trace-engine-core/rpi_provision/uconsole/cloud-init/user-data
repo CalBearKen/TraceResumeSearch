@@ -1,0 +1,44 @@
+#cloud-config
+# TRACE uConsole — 100% OFFLINE first boot. Only file installs + service enables.
+# No apt/docker/pip here: provision.sh does those later, once the Pi Zero supplies
+# internet on plug-in. The benchmark payload is staged on the boot partition at
+# /boot/firmware/trace/ (copied there from the repo by stage_sd.sh when the SD is
+# in the PC). Bump instance-id in meta-data to force a full re-run.
+hostname: cm4-trace
+manage_etc_hosts: true
+
+users:
+  - name: trace
+    groups: [sudo, docker]
+    sudo: "ALL=(ALL) NOPASSWD:ALL"
+    shell: /bin/bash
+    lock_passwd: true
+    ssh_authorized_keys:
+      - ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAIEhlMySQq4fE7GbdauqdXU09JB7n1QcYPYVJUxgBa9yf trace-pi-autoloop
+
+ssh_pwauth: false
+
+runcmd:
+  - mkdir -p /opt/trace/uconsole /opt/trace/coarse
+  - bash -lc 'cp -f /boot/firmware/trace/uconsole/*.py /opt/trace/uconsole/ 2>/dev/null || true'
+  - bash -lc 'cp -f /boot/firmware/trace/coarse/*.py  /opt/trace/coarse/  2>/dev/null || true'
+  - bash -lc 'install -m755 /boot/firmware/trace/deploy/provision.sh /opt/trace/uconsole/provision.sh'
+  - install -m644 /boot/firmware/trace/deploy/trace-provision.service /etc/systemd/system/trace-provision.service
+  - install -m644 /boot/firmware/trace/deploy/trace-portal.service /etc/systemd/system/trace-portal.service
+  - install -m644 /boot/firmware/trace/deploy/20-trace-coproc.network /etc/systemd/network/20-trace-coproc.network
+  - install -m644 /boot/firmware/trace/deploy/99-trace-coproc.rules /etc/udev/rules.d/99-trace-coproc.rules
+  - install -m644 /boot/firmware/trace/deploy/zz-trace-console.sh /etc/profile.d/zz-trace-console.sh
+  - mkdir -p /etc/systemd/system/getty@tty1.service.d
+  - install -m644 /boot/firmware/trace/deploy/getty-autologin.conf /etc/systemd/system/getty@tty1.service.d/10-trace-autologin.conf
+  # optional: SSH key for the (non-default) Pi-side index build; harmless if absent
+  - bash -lc 'cp -f /boot/firmware/trace/uconsole/trace_pi_ed25519 /opt/trace/uconsole/ 2>/dev/null && chmod 600 /opt/trace/uconsole/trace_pi_ed25519 || true'
+  - chown -R trace:trace /opt/trace
+  - systemctl daemon-reload
+  - systemctl enable systemd-networkd
+  - systemctl enable trace-provision.service
+  - systemctl enable trace-portal.service
+  - udevadm control --reload-rules || true
+  - systemctl restart getty@tty1 || true
+  - touch /var/lib/cloud/trace-uconsole-staged
+
+final_message: "TRACE uConsole staged (offline). Plug in the Pi Zero co-processor: it shares internet, provisions Qdrant, builds the DB, and the console pops up on tty1. cloud-init done after $UPTIME s"

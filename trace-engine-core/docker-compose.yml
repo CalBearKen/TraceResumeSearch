@@ -1,0 +1,42 @@
+name: trace-dev
+
+# TRACE development container.
+#   - Mounts ONLY this repo at /work  -> the agent literally cannot see the host
+#     filesystem outside the project (stronger than the .claude sandbox config).
+#   - Internet access is on by default (bridge network) for pip / npm / git.
+#   - GUI (GTKWave) goes to an X server on the host via DISPLAY (see docker/README.md).
+#   - Claude Code auth + config persist in named volumes across runs.
+
+services:
+  dev:
+    build:
+      context: ./docker
+      dockerfile: Dockerfile
+    image: trace-dev:latest
+    container_name: trace-dev
+    working_dir: /work
+    volumes:
+      - ./:/work                        # the project (and only the project)
+      # Reuse the host's existing Claude Code login (no browser/token needed).
+      # /home/dev/* lives in the image layer (dev-owned); auth persists on the host,
+      # so no named config volumes are needed (avoids root-vs-dev ownership clashes).
+      # Linux/macOS hosts: replace ${USERPROFILE} with ${HOME}.
+      - ${USERPROFILE}/.claude/.credentials.json:/home/dev/.claude/.credentials.json
+    environment:
+      # Host X server (VcXsrv/X410). Override by exporting DISPLAY before `up`.
+      - DISPLAY=${DISPLAY:-host.docker.internal:0.0}
+      - COCOTB_ANSI_OUTPUT=1
+      # Headless Claude Code auth (no browser in the container). Put ONE of these
+      # in docker/.env (gitignored). See docker/.env.example.
+      #   - API/Console accounts:   ANTHROPIC_API_KEY
+      #   - Pro/Max subscription:   CLAUDE_CODE_OAUTH_TOKEN  (from `claude setup-token` on the HOST)
+      - ANTHROPIC_API_KEY=${ANTHROPIC_API_KEY:-}
+      - CLAUDE_CODE_OAUTH_TOKEN=${CLAUDE_CODE_OAUTH_TOKEN:-}
+    env_file:
+      - path: docker/.env
+        required: false
+    extra_hosts:
+      - "host.docker.internal:host-gateway"
+    stdin_open: true
+    tty: true
+    command: bash

@@ -1,0 +1,16 @@
+[Unit]
+Description=TRACE uConsole provisioning (Qdrant + main DB via co-processor internet)
+After=network-online.target docker.service
+Wants=network-online.target
+
+[Service]
+Type=oneshot
+ExecStart=/opt/trace/uconsole/provision.sh
+# provisioning pulls Docker + Qdrant + numpy over the Pi's link — minutes, not the
+# default 90 s. No start timeout, or systemd kills it mid-download and marks it failed.
+TimeoutStartSec=0
+# non-fatal if the co-processor isn't plugged in yet; udev restarts us on plug-in
+SuccessExitStatus=0 1
+
+[Install]
+WantedBy=multi-user.target

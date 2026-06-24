@@ -1,0 +1,8 @@
+[Unit]
+Description=TRACE co-processor plug-in handler (bring USB link up + provision)
+# Started by udev when the Pi Zero's CDC-NCM interface appears.
+
+[Service]
+Type=oneshot
+ExecStart=/opt/trace/uconsole/trace-coproc-up.sh
+TimeoutStartSec=0

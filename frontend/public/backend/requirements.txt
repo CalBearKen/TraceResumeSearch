@@ -1,0 +1,15 @@
+--extra-index-url https://download.pytorch.org/whl/cpu
+fastapi
+uvicorn
+python-multipart
+pdfplumber
+python-docx
+google-generativeai
+pydantic
+numpy>=1.26.0
+torch>=2.2.0
+sentence-transformers>=3.0.0
+mcp>=1.0.0
+openai>=1.0.0
+typer>=0.12
+

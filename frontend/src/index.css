@@ -1,0 +1,221 @@
+:root {
+  --paper: #ffffff;
+  --ink: #000000;
+  --line: rgba(0, 0, 0, 0.12);
+  --line-strong: rgba(0, 0, 0, 0.22);
+  --muted: rgba(0, 0, 0, 0.5);
+  --serif: 'Times New Roman', Times, serif;
+  --sans: system-ui, -apple-system, 'Segoe UI', sans-serif;
+}
+
+* {
+  margin: 0;
+  padding: 0;
+  box-sizing: border-box;
+}
+
+html,
+body {
+  width: 100%;
+  min-height: 100%;
+  background: var(--paper);
+  color: var(--ink);
+  font-family: var(--sans);
+  -webkit-font-smoothing: antialiased;
+  text-rendering: optimizeLegibility;
+}
+
+#root {
+  width: 100%;
+  min-height: 100vh;
+}
+
+::selection {
+  background: #000;
+  color: #fff;
+}
+
+a {
+  color: inherit;
+}
+
+/* Quiet, thin scrollbars to match the minimal aesthetic */
+*::-webkit-scrollbar {
+  width: 9px;
+  height: 9px;
+}
+*::-webkit-scrollbar-thumb {
+  background: rgba(0, 0, 0, 0.18);
+  border-radius: 999px;
+}
+*::-webkit-scrollbar-track {
+  background: transparent;
+}
+
+.serif {
+  font-family: var(--serif);
+}
+
+/* Eyebrow — small uppercase tracked lead-in used throughout the template */
+.eyebrow {
+  font-family: var(--sans);
+  font-size: 11px;
+  font-weight: 400;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: var(--ink);
+  opacity: 0.5;
+}
+
+/* Top navigation links / brand */
+.nav-link {
+  font-family: var(--sans);
+  font-size: 14px;
+  color: var(--ink);
+  text-decoration: none;
+  background: none;
+  border: none;
+  cursor: pointer;
+  padding: 0;
+  transition: opacity 0.3s ease;
+}
+.nav-link:hover {
+  opacity: 0.6;
+}
+
+.brand {
+  font-family: var(--serif);
+  font-size: 18px;
+  letter-spacing: 0.05em;
+  color: var(--ink);
+  text-decoration: none;
+  background: none;
+  border: none;
+  cursor: pointer;
+  padding: 0;
+  transition: opacity 0.3s ease;
+}
+.brand:hover {
+  opacity: 0.6;
+}
+
+/* Search field */
+.search-field {
+  width: 100%;
+  background: transparent;
+  border: 1px solid var(--line-strong);
+  color: var(--ink);
+  font-family: var(--sans);
+  font-size: 16px;
+  padding: 18px 20px;
+  outline: none;
+  transition: border-color 0.25s ease;
+}
+.search-field::placeholder {
+  color: var(--muted);
+}
+.search-field:focus {
+  border-color: var(--ink);
+}
+
+/* Solid + ghost buttons */
+.btn-solid {
+  background: var(--ink);
+  color: var(--paper);
+  border: 1px solid var(--ink);
+  font-family: var(--sans);
+  font-size: 13px;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  padding: 0 26px;
+  cursor: pointer;
+  transition: opacity 0.25s ease;
+  white-space: nowrap;
+}
+.btn-solid:hover {
+  opacity: 0.78;
+}
+.btn-solid:disabled {
+  opacity: 0.35;
+  cursor: default;
+}
+
+.btn-ghost {
+  background: transparent;
+  color: var(--ink);
+  border: 1px solid var(--line-strong);
+  font-family: var(--sans);
+  font-size: 13px;
+  letter-spacing: 0.04em;
+  cursor: pointer;
+  transition: border-color 0.25s ease, background 0.25s ease;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+}
+.btn-ghost:hover {
+  border-color: var(--ink);
+}
+
+/* Candidate result row */
+.result-row {
+  display: grid;
+  grid-template-columns: 56px 1fr auto;
+  gap: 24px;
+  align-items: baseline;
+  padding: 22px 8px;
+  border-top: 1px solid var(--line);
+  cursor: pointer;
+  transition: background 0.2s ease, padding-left 0.2s ease;
+}
+.result-row:hover {
+  background: rgba(0, 0, 0, 0.025);
+  padding-left: 16px;
+}
+.result-row:last-child {
+  border-bottom: 1px solid var(--line);
+}
+
+.fade-in {
+  animation: fadeIn 0.5s ease both;
+}
+@keyframes fadeIn {
+  from {
+    opacity: 0;
+    transform: translateY(6px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+/* Live pulse dot used while the agent is streaming */
+.live-dot {
+  display: inline-block;
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  background: var(--ink);
+  animation: livePulse 1.1s ease-in-out infinite;
+}
+@keyframes livePulse {
+  0%,
+  100% {
+    opacity: 0.2;
+    transform: scale(0.8);
+  }
+  50% {
+    opacity: 1;
+    transform: scale(1);
+  }
+}
+
+@media (max-width: 720px) {
+  .result-row {
+    grid-template-columns: 36px 1fr;
+  }
+  .result-row .result-action {
+    display: none;
+  }
+}

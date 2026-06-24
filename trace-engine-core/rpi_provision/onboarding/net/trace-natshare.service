@@ -1,0 +1,14 @@
+[Unit]
+Description=TRACE — share uplink internet with USB-gadget clients (NAT/masquerade)
+# The gadget (usb0 @ 10.55.0.1) must exist first; uplink should be online.
+After=trace-gadget.service network-online.target
+Wants=trace-gadget.service
+
+[Service]
+Type=oneshot
+RemainAfterExit=yes
+ExecStart=/opt/trace/net/trace-natshare.sh
+ExecStop=/opt/trace/net/trace-natshare.sh down
+
+[Install]
+WantedBy=multi-user.target

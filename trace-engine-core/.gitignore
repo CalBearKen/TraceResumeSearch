@@ -1,0 +1,103 @@
+# Python
+__pycache__/
+*.py[cod]
+*.egg-info/
+.eggs/
+build/
+dist/
+*.so
+*.pyd
+.venv/
+venv/
+env/
+
+# Compiled native / engine artifacts
+*.o
+*.obj
+_sricp_hamming.so
+_sricp_hamming.dll
+_engine_blob.bin
+build_key.bin
+
+# TRACE indices / models / data (never commit — see git hygiene policy)
+# Scoped to runtime data dirs so docs/technical/*.json benchmarks stay tracked.
+/data/
+/indices/
+/**/thumbnails/
+*.npy
+*.jsonl
+*.db
+*.onnx
+memory_index_u8.bin
+memory_vectors_f32.npy
+
+# FPGA build artifacts (scoped to hdl/ so docs benchmarks aren't ignored)
+hdl/**/*.json
+hdl/**/*.asc
+hdl/**/*.cfg
+hdl/**/*.bit
+hdl/**/*.vcd
+hdl/**/*.vvp
+hdl/**/sim
+obj_dir/
+
+# License / secrets
+.trace/
+*.pem
+*.key
+.env
+
+# Claude Code personal/local settings (sandbox config) — not committed
+.claude/settings.local.json
+
+# Container auth secrets — never commit
+docker/.env
+
+# Agent backups (created before risky/irreversible actions) — local only
+hdl/.backups/
+
+# OS
+.DS_Store
+._*
+Thumbs.db
+desktop.ini
+
+# ── First-push hardening (added 2026-06, trace-field subproject) ──────────────
+# Secrets the earlier patterns missed (OpenSSH keys have no extension). Keep *.pub.
+**/wifi.txt
+*_ed25519
+*_rsa
+id_dsa
+id_ecdsa
+**/sd_backup/
+
+# Large disk / build images — never commit (GitHub hard-rejects files >100 MB)
+cm4-build/
+*.img
+*.img.xz
+
+# FPGA gen2 synthesis artifacts (mirror the hdl/ rules so docs benchmarks stay tracked)
+hdl_gen2/**/*.json
+hdl_gen2/**/*.cfg
+hdl_gen2/**/*.asc
+hdl_gen2/**/*.bit
+hdl_gen2/**/*.vcd
+
+# Confidential third-party business materials (Docierge / Imprint data rooms) + binary media.
+# These belong to other products; keep them out of the TRACE code repo.
+docs/Docierge Informal Data Room*/
+*.pdf
+*.pptx
+*.mov
+*.mp4
+*.mkv
+
+# Local caches / agent backups
+.pytest_cache/
+.backups/
+
+# trace-field runtime captures / seeded RF indices (large, regenerable)
+trace-field/**/captures/
+trace-field/**/*.iq
+trace-field/**/*.sub
+trace-field/**/index/

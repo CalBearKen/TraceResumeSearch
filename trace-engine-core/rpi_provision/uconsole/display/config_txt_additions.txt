@@ -1,0 +1,14 @@
+
+# === TRACE-uconsole-display ===
+# ClockworkPi uConsole CM4 built-in DSI panel. These lines ONLY take effect with
+# ClockworkPi's kernel + the clockworkpi-uconsole-cm4.dtbo overlay present in
+# /boot/firmware/overlays/ — neither ships in stock Ubuntu/RPiOS. Without them the
+# panel stays dark (HDMI still works). See DISPLAY_NOTES.md before enabling.
+dtoverlay=vc4-kms-v3d-pi4,cma-384
+dtoverlay=clockworkpi-uconsole-cm4
+dtparam=spi=on
+enable_uart=1
+ignore_lcd=1
+max_framebuffers=2
+disable_overscan=1
+# === end TRACE-uconsole-display ===

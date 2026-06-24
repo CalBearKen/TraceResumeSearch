@@ -1,0 +1,29 @@
+#cloud-config
+hostname: cm4-trace
+manage_etc_hosts: true
+
+users:
+  - name: trace
+    groups: [sudo, docker]
+    sudo: "ALL=(ALL) NOPASSWD:ALL"
+    shell: /bin/bash
+    lock_passwd: true
+    ssh_authorized_keys:
+      - ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAIEhlMySQq4fE7GbdauqdXU09JB7n1QcYPYVJUxgBa9yf trace-pi-autoloop
+
+ssh_pwauth: false
+package_update: true
+package_upgrade: false
+packages:
+  - docker.io
+  - python3-numpy
+  - python3-pip
+  - avahi-daemon
+
+runcmd:
+  - systemctl enable --now docker
+  - [ docker, run, -d, --name, qdrant, --restart, unless-stopped, -p, "6333:6333", -p, "6334:6334", "qdrant/qdrant" ]
+  - bash -lc 'pip3 install --break-system-packages qdrant-client threadpoolctl 2>&1 | tail -1 || pip3 install qdrant-client threadpoolctl'
+  - touch /var/lib/cloud/trace-cm4-provisioned
+
+final_message: "TRACE CM4 ready — Qdrant on :6333, ssh trace@cm4-trace.local. cloud-init done after $UPTIME s"

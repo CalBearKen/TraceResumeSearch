@@ -1,0 +1,78 @@
+services:
+  app:
+    build: 
+      context: .
+      dockerfile: Dockerfile
+    ports:
+      - "8000:8000"
+    volumes:
+      # Mount trace index for persistence in the workspace
+      - ./trace_idx:/app/trace_idx
+      # Mount trace-engine-core so pip install -e works correctly at runtime
+      - ./trace-engine-core:/app/trace-engine-core
+      # Mount backend directory for hot-reloading
+      - ./backend:/app/backend
+      # Mount resume source directory for ingestion
+      - "../Kimi_Agent_简历PDF批量生成 (1)/resume_pdfs:/app/resume_source"
+      # Persist the text-embedding model (all-mpnet-base-v2, ~420 MB) to a LOCAL
+      # cache so it downloads ONCE and the app works offline afterward. Without
+      # this the model is re-fetched from HuggingFace on every container rebuild.
+      # Seed it ahead of time with: ./scripts/cache_models.sh
+      - ./model_cache/huggingface:/home/appuser/.cache/huggingface
+    environment:
+      # Point sentence-transformers / HuggingFace at the persisted cache above.
+      - HF_HOME=/home/appuser/.cache/huggingface
+      # huggingface_hub 1.x's Xet/httpx download path has a "client has been closed"
+      # bug in this image; disabling Xet uses the stable download path.
+      - HF_HUB_DISABLE_XET=1
+      # After seeding the cache, export HF_HUB_OFFLINE=1 (and TRANSFORMERS_OFFLINE=1)
+      # before launching to forbid ALL network model fetches — fully offline.
+      - HF_HUB_OFFLINE=${HF_HUB_OFFLINE:-0}
+      - TRANSFORMERS_OFFLINE=${TRANSFORMERS_OFFLINE:-0}
+    env_file:
+      - backend/.env
+
+# Local LLM backend.
+#
+# ACTIVE SETUP: Ollama runs NATIVELY on the macOS host (Metal GPU accelerated),
+# not in a container — because Docker Desktop on macOS cannot pass the Apple GPU
+# into a container, so an in-container model server would be CPU-only and slow.
+#
+# The app reaches the host server at http://host.docker.internal:11434/v1
+# (configured in trace_idx/settings.json; host.docker.internal is allow-listed in
+# backend/.env). Start the host server with:
+#   ollama pull qwen2.5:3b
+#   ollama serve            # listens on :11434 by default
+#
+# ---------------------------------------------------------------------------
+# ALTERNATIVE: fully self-contained, CPU-only Ollama as a container. Uncomment
+# this service AND the `depends_on` block under `app`, then point settings at
+# http://vllm:8000/v1. Slower on macOS (no Metal), but needs nothing on the host.
+#
+#  vllm:
+#    image: ollama/ollama:latest
+#    environment:
+#      - OLLAMA_HOST=0.0.0.0:8000
+#    ports:
+#      - "8001:8000"
+#    volumes:
+#      - ollama_models:/root/.ollama
+#    entrypoint:
+#      - /bin/sh
+#      - -c
+#      - "ollama serve & sleep 8 && ollama pull qwen2.5:3b && wait"
+#    healthcheck:
+#      test: ["CMD-SHELL", "ollama list | grep -q qwen2.5"]
+#      interval: 10s
+#      timeout: 5s
+#      retries: 60
+#      start_period: 15s
+#
+# Add this under `app:` when using the container variant so it waits for the model:
+#    depends_on:
+#      vllm:
+#        condition: service_healthy
+#
+#volumes:
+#  ollama_models:
+

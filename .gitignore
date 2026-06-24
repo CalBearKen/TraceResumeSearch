@@ -1,0 +1,41 @@
+# --- Secrets: never commit real credentials ---
+.env
+.env.*
+!.env.example
+*.pem
+*.key
+
+# --- Python ---
+__pycache__/
+*.py[cod]
+*.egg-info/
+.venv/
+venv/
+
+# --- Node / frontend build ---
+node_modules/
+dist/
+
+# --- TRACE index & ingested candidate data (contains PII) ---
+trace_idx/
+trace_idx_backup_*/
+*.bin
+*.bin.bak
+*.bin.pre_itq_backup
+backend/sample_resumes/
+backend/sample_resumes.zip
+
+# --- Local model cache (multi-GB; downloaded at setup, never committed) ---
+model_cache/
+
+# --- Large binary build artifacts from the vendored engine (exceed GitHub's
+#     100MB file limit; not needed to run this app) ---
+*.onnx
+*.img
+*.gguf
+*.pt
+*.pth
+
+# --- OS / editor noise ---
+.DS_Store
+Thumbs.db

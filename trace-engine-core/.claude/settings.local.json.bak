@@ -1,0 +1,42 @@
+{
+    "$schema":  "https://json-schema.org/draft/2020-12/schema",
+    "permissions":  {
+                        "defaultMode":  "default",
+                        "additionalDirectories":  [
+
+                                                  ],
+                        "deny":  [
+                                     "Read(F:/SRICP_ROBO_DEMO/**)",
+                                     "Edit(F:/SRICP_ROBO_DEMO/**)",
+                                     "Write(F:/SRICP_ROBO_DEMO/**)",
+                                     "Read(~/.ssh/**)",
+                                     "Read(~/.aws/**)",
+                                     "Read(~/.gnupg/**)",
+                                     "Read(~/.config/**)",
+                                     "Read(**/.env)",
+                                     "Read(**/credentials)",
+                                     "Bash(rm -rf /*)",
+                                     "Bash(rm -rf ~/*)"
+                                 ]
+                    },
+    "sandbox":  {
+                    "enabled":  true,
+                    "failIfUnavailable":  false,
+                    "allowUnsandboxedCommands":  false,
+                    "autoAllowBashIfSandboxed":  true,
+                    "filesystem":  {
+                                       "allowWrite":  [
+                                                          "F:/trace-engine-core/**",
+                                                          "/tmp/**",
+                                                          "C:/Users/kenli/.claude/**"
+                                                      ],
+                                       "denyWrite":  [
+                                                         "~/.ssh/**",
+                                                         "~/.aws/**",
+                                                         "~/.gnupg/**",
+                                                         "~/.config/**",
+                                                         "F:/SRICP_ROBO_DEMO/**"
+                                                     ]
+                                   }
+                }
+}

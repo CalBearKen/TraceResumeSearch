@@ -1,0 +1,17 @@
+# Lean Linux build host for the trace-sdk engine artifacts:
+#   - native Hamming kernel  (_sricp_hamming.so)
+#   - compiled + AES-256-GCM encrypted Cython wrapper  (_engine_blob.bin)
+#   - runs the test suite in protected mode (the path that's skipped on Windows)
+#
+# python:3.12 (not -slim) bundles gcc + Python.h, so C/Cython extensions build out of
+# the box. No COPY here — the repo is bind-mounted at /work at run time — so build with
+# the small docker/ dir as context:
+#
+#   docker build -f docker/Dockerfile.build -t trace-build docker
+#   docker run --rm -v "F:/trace-engine-core:/work" -w /work trace-build bash docker/build_engine.sh
+FROM python:3.12
+
+RUN pip install --no-cache-dir setuptools wheel numpy cython cryptography pydantic typer pytest
+
+WORKDIR /work
+CMD ["bash", "docker/build_engine.sh"]

@@ -1,0 +1,24 @@
+node_modules
+dist
+.env
+.env.*
+!.env.example
+__pycache__
+*.pyc
+.git
+.gitignore
+
+# Dev/debug scripts and sample data must not ship in the runtime image
+backend/debug_search.py
+backend/run_agent_search.py
+backend/train_itq.py
+backend/sample_resumes
+backend/sample_resumes.zip
+test_fastapi.py
+
+# Local index / ingested PII
+trace_idx
+trace_idx_backup_*
+
+# Local model cache (large; mounted at runtime, never baked into the image)
+model_cache

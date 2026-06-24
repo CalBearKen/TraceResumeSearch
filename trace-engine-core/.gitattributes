@@ -1,0 +1,19 @@
+# Normalize text to LF in the repo (protects Pi shell scripts from CRLF corruption)
+* text=auto eol=lf
+
+# Shell / provisioning scripts MUST stay LF
+*.sh   text eol=lf
+*.bash text eol=lf
+
+# Treat known binaries as binary (no EOL munging, no diff)
+*.png  binary
+*.jpg  binary
+*.jpeg binary
+*.gif  binary
+*.ico  binary
+*.so   binary
+*.pyd  binary
+*.bin  binary
+*.npy  binary
+*.onnx binary
+*.img  binary

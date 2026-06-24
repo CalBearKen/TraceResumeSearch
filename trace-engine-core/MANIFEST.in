@@ -1,0 +1,16 @@
+include README.md
+include pyproject.toml
+include build_ext.py
+
+# Engine sources (sdist ships .pyx/.c for unprotected dev builds; wheels add the blob)
+recursive-include trace/_engine *.pyx *.pxd *.c
+include trace/_engine/*.so
+include trace/_engine/*.dll
+include trace/_engine/_engine_blob.bin
+
+# Vendored core engine
+recursive-include src/trace_core *.py
+
+global-exclude *.pyc
+global-exclude __pycache__/*
+prune tests
